@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils.translation import gettext, ngettext
 from django.views.generic import TemplateView
 from mtp_common.auth.api_client import get_api_session
+from mtp_common.auth.exceptions import Forbidden
 from requests.exceptions import RequestException
 
 from security.context_processors import initial_params
@@ -33,6 +34,10 @@ class DashboardView(TemplateView):
                 api_session = get_api_session(self.request)
                 response = api_session.get('requests/', params={'page_size': 1})
                 return response.json().get('count', 0)
+            except Forbidden:
+                # the api decides who may see account requests by its own rules, which do not always
+                # agree with this permission; if it refuses, there are no requests to show this person
+                logger.warning('Not allowed to see the number of account requests')
             except RequestException:
                 logger.exception('Failed to get number of account requests')
 
