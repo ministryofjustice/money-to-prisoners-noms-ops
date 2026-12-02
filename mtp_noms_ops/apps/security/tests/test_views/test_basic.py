@@ -1,6 +1,7 @@
 import datetime
 import json
 import logging
+from unittest import mock
 
 from django.http import QueryDict
 from django.test import override_settings
@@ -15,6 +16,7 @@ from security import (
     hmpps_employee_flag,
     not_hmpps_employee_flag,
     provided_job_info_flag,
+    required_permissions,
 )
 from security.constants import SECURITY_FORMS_DEFAULT_PAGE_SIZE
 from security.models import EmailNotifications
@@ -60,6 +62,39 @@ class SecurityDashboardViewsTestCase(SecurityBaseTestCase):
     def test_can_access_security_dashboard(self):
         response = self.login(responses)
         self.assertContains(response, '<!-- security:dashboard -->')
+
+    def login_as_user_admin(self, account_requests_response):
+        responses.add(responses.GET, api_url('/requests/'), **account_requests_response)
+        return self.login(
+            responses,
+            user_data=self.get_user_data(permissions=required_permissions + ['auth.change_user']),
+        )
+
+    @responses.activate
+    @mock.patch('security.views.dashboard.logger')
+    def test_dashboard_shows_number_of_account_requests(self, mock_logger):
+        response = self.login_as_user_admin({'json': {'count': 2, 'results': []}})
+        self.assertContains(response, '<!-- security:dashboard -->')
+        self.assertEqual(response.context['user_request_count'], 2)
+        mock_logger.exception.assert_not_called()
+        mock_logger.warning.assert_not_called()
+
+    @responses.activate
+    @mock.patch('security.views.dashboard.logger')
+    def test_dashboard_shows_no_account_requests_if_api_refuses(self, mock_logger):
+        response = self.login_as_user_admin({'status': 403})
+        self.assertContains(response, '<!-- security:dashboard -->')
+        self.assertEqual(response.context['user_request_count'], 0)
+        mock_logger.exception.assert_not_called()
+        mock_logger.warning.assert_called_once()
+
+    @responses.activate
+    @mock.patch('security.views.dashboard.logger')
+    def test_dashboard_reports_other_failures_to_count_account_requests(self, mock_logger):
+        response = self.login_as_user_admin({'status': 500})
+        self.assertContains(response, '<!-- security:dashboard -->')
+        self.assertEqual(response.context['user_request_count'], 0)
+        mock_logger.exception.assert_called_once()
 
     @responses.activate
     def test_cannot_access_prisoner_location_admin(self):
