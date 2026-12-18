@@ -420,4 +420,14 @@ urlpatterns = [
         fiu_security_test(views.MonitoredPartialEmailAddressDeleteView.as_view()),
         name='delete_monitored_email_address',
     ),
+    re_path(
+        r'^checks/address-rules/$',
+        fiu_security_test(views.AddressRuleListView.as_view()),
+        name='address_rules',
+    ),
+    re_path(
+        r'^checks/address-rules/(?P<address_rule_id>\d+)/$',
+        fiu_security_test(views.AddressRuleSwitchView.as_view()),
+        name='switch_address_rule',
+    ),
 ]

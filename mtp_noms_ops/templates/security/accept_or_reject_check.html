@@ -75,7 +75,7 @@
             <br />
             {{ check.credit.sender_email }}
             <br />
-            {{ check.credit.billing_address.postcode }}
+            {% if check.credit.billing_address %}{{ check.credit.billing_address|format_address }}{% endif %}
           </td>
           <td>
             <a href="{{ check.credit|prisoner_profile_search_url }}" class="mtp-link--print-plain">{{ check.credit.prisoner_name }}</a>

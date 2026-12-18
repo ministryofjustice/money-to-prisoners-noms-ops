@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% load mtp_common %}
+
+{% block page_title %}{{ view.title }} – {{ block.super }}{% endblock %}
+
+{% block before_content %}
+  {{ block.super }}
+  {% include 'security/includes/checks-sub-navigation.html' with current_view=view.get_class_name %}
+{% endblock %}
+
+{% block content %}
+  <header>
+    <h1 class="govuk-heading-xl">{{ view.title }}</h1>
+  </header>
+
+  {% include 'govuk-frontend/components/error-summary.html' with form=form only %}
+  {% notification_banners request %}
+
+  <p>
+    {% trans 'When a rule is on, debit card payments with a matching billing address are held in ‘Credits to action’.' %}
+  </p>
+  <p>
+    {% trans 'Changes apply to new payments straight away. Turning a rule off does not release payments that are already held: you still need to accept or reject them.' %}
+  </p>
+
+  {% if objects %}
+
+    <div class="mtp-table__container mtp-results-list">
+      <table class="mtp-table mtp-table--small">
+        <caption class="govuk-visually-hidden">{% trans 'Address rules' %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% trans 'Rule' %}</th>
+            <th scope="col">{% trans 'Prison' %}</th>
+            <th scope="col">{% trans 'Status' %}</th>
+            <th class="govuk-!-display-none-print" scope="col">{% trans 'Actions' %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for address_rule in objects %}
+            <tr>
+              <th scope="row">{{ address_rule.name }}</th>
+              <td>{{ address_rule.prison_name }}</td>
+              <td>
+                {% if address_rule.active %}
+                  <span class="govuk-tag govuk-tag--green">{% trans 'On' %}</span>
+                {% else %}
+                  <span class="govuk-tag govuk-tag--grey">{% trans 'Off' %}</span>
+                {% endif %}
+              </td>
+              <td class="govuk-!-display-none-print">
+                <form action="{% url 'security:switch_address_rule' address_rule_id=address_rule.id %}" method="post" novalidate>
+                  {% csrf_token %}
+                  {% if address_rule.active %}
+                    <button type="submit" name="active" value="off" class="govuk-button govuk-button--warning govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
+                      {% trans 'Turn off' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
+                    </button>
+                  {% else %}
+                    <button type="submit" name="active" value="on" class="govuk-button govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
+                      {% trans 'Turn on' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
+                    </button>
+                  {% endif %}
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mtp-page-list__container">
+      {% page_list page=form.cleaned_data.page page_count=form.page_count query_string=form.query_string %}
+    </div>
+
+  {% elif not form.errors %}
+
+    <p>{% trans 'There are no address rules.' %}</p>
+
+  {% endif %}
+{% endblock %}
