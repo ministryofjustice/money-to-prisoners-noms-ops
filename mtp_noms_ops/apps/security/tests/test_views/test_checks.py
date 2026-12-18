@@ -113,7 +113,10 @@ class BaseCheckViewTestCase(SecurityBaseTestCase):
     SENDER_CHECK['credit']['sender_profile'] = sender_id
     SENDER_CHECK['credit']['prisoner_profile'] = prisoner_id
     SENDER_CHECK['credit']['id'] = credit_id
-    SENDER_CHECK['credit']['billing_address'] = {'debit_card_sender_details': 42}
+    SENDER_CHECK['credit']['billing_address'] = {
+        'line1': '1 High Street', 'line2': None, 'city': 'Leeds', 'postcode': 'LS11AA', 'country': 'GB',
+        'debit_card_sender_details': 42,
+    }
 
     SENDER_CHECK_REJECTED: dict = dict(SENDER_CHECK, status='rejected')
 
@@ -952,6 +955,7 @@ class AcceptOrRejectCheckViewTestCase(BaseCheckViewTestCase):
             self.assertContains(response, 'Accept credit')
             self.assertContains(response, '123456******9876')
             self.assertContains(response, '02/20')
+            self.assertContains(response, '1 High Street<br/>Leeds<br/>LS1 1AA<br/>GB')
 
     def test_get_with_previous_unbound_active_auto_accept(self):
         """

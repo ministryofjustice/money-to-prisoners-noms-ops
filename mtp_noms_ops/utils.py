@@ -6,7 +6,7 @@ from django.utils.translation import gettext_lazy as _
 
 from prisoner_location_admin import required_permissions as prisoner_location_permissions
 from security import required_permissions as security_permissions
-from security.utils import can_manage_security_checks
+from security.utils import can_change_address_rules, can_manage_security_checks, can_view_address_rules
 
 
 class UserPermissionMiddleware(MiddlewareMixin):
@@ -21,6 +21,8 @@ class UserPermissionMiddleware(MiddlewareMixin):
             for prison in request.user_prisons
         )
         request.can_manage_security_checks = can_manage_security_checks(request.user)
+        request.can_view_address_rules = can_view_address_rules(request.user)
+        request.can_change_address_rules = can_change_address_rules(request.user)
 
 
 class SecurityMiddleware(MiddlewareMixin):

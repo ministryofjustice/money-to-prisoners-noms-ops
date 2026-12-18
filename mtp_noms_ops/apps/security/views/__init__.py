@@ -29,6 +29,7 @@ from .monitored_partial_email_address import (  # noqa: F401
     MonitoredPartialEmailAddressAddView,
     MonitoredPartialEmailAddressDeleteView,
 )
+from .address_rule import AddressRuleListView, AddressRuleSwitchView  # noqa: F401
 from .views import (  # noqa: F401
     FAQView,
     PolicyChangeView,

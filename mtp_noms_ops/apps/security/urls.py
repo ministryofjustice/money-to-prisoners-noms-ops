@@ -4,8 +4,10 @@ from django.urls import re_path
 from mtp_noms_ops.utils import user_test
 from security import required_permissions, views
 from security.utils import (
+    can_change_address_rules,
     can_manage_security_checks,
     can_skip_confirming_prisons,
+    can_view_address_rules,
     is_hmpps_employee,
     has_provided_job_information,
 )
@@ -419,5 +421,15 @@ urlpatterns = [
         r'^checks/monitored-email-addresses/remove/$',
         fiu_security_test(views.MonitoredPartialEmailAddressDeleteView.as_view()),
         name='delete_monitored_email_address',
+    ),
+    re_path(
+        r'^checks/address-rules/$',
+        security_test(views.AddressRuleListView.as_view(), extra_tests=[can_view_address_rules]),
+        name='address_rules',
+    ),
+    re_path(
+        r'^checks/address-rules/(?P<address_rule_id>\d+)/$',
+        security_test(views.AddressRuleSwitchView.as_view(), extra_tests=[can_change_address_rules]),
+        name='switch_address_rule',
     ),
 ]
