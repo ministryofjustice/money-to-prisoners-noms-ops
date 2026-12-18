@@ -218,6 +218,14 @@ def can_manage_security_checks(user):
     )
 
 
+def can_view_address_rules(user):
+    return can_manage_security_checks(user) and user.has_perm('security.view_addressrule')
+
+
+def can_change_address_rules(user):
+    return can_view_address_rules(user) and user.has_perm('security.change_addressrule')
+
+
 def remove_whitespaces_and_hyphens(value):
     """
     Returns value without whitespaces or -

@@ -34,7 +34,9 @@
             <th scope="col">{% trans 'Rule' %}</th>
             <th scope="col">{% trans 'Prison' %}</th>
             <th scope="col">{% trans 'Status' %}</th>
-            <th class="govuk-!-display-none-print" scope="col">{% trans 'Actions' %}</th>
+            {% if request.can_change_address_rules %}
+              <th class="govuk-!-display-none-print" scope="col">{% trans 'Actions' %}</th>
+            {% endif %}
           </tr>
         </thead>
         <tbody>
@@ -49,20 +51,22 @@
                   <span class="govuk-tag govuk-tag--grey">{% trans 'Off' %}</span>
                 {% endif %}
               </td>
-              <td class="govuk-!-display-none-print">
-                <form action="{% url 'security:switch_address_rule' address_rule_id=address_rule.id %}" method="post" novalidate>
-                  {% csrf_token %}
-                  {% if address_rule.active %}
-                    <button type="submit" name="active" value="off" class="govuk-button govuk-button--warning govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
-                      {% trans 'Turn off' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
-                    </button>
-                  {% else %}
-                    <button type="submit" name="active" value="on" class="govuk-button govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
-                      {% trans 'Turn on' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
-                    </button>
-                  {% endif %}
-                </form>
-              </td>
+              {% if request.can_change_address_rules %}
+                <td class="govuk-!-display-none-print">
+                  <form action="{% url 'security:switch_address_rule' address_rule_id=address_rule.id %}" method="post" novalidate>
+                    {% csrf_token %}
+                    {% if address_rule.active %}
+                      <button type="submit" name="active" value="off" class="govuk-button govuk-button--warning govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
+                        {% trans 'Turn off' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
+                      </button>
+                    {% else %}
+                      <button type="submit" name="active" value="on" class="govuk-button govuk-!-margin-bottom-0" data-module="govuk-button" data-prevent-double-click="true">
+                        {% trans 'Turn on' %} <span class="govuk-visually-hidden">“{{ address_rule.name }}” ({{ address_rule.prison_name }})</span>
+                      </button>
+                    {% endif %}
+                  </form>
+                </td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>
